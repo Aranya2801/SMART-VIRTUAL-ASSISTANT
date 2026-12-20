@@ -130,19 +130,33 @@
 
     async weather(s) {
       const city = s.city || DEFAULT_CITY;
+      const say = (name, temp, feels, desc, hum) => {
+        let msg = `In ${name} it's ${temp} degrees with ${desc}`;
+        if (Math.abs(feels - temp) >= 2) msg += `, feels like ${feels}`;
+        return msg + `. Humidity is ${hum} percent.`;
+      };
+      let place = null;
       try {
         const geo = await getJSON("https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + encodeURIComponent(city));
-        const place = geo.data.results && geo.data.results[0];
+        place = geo.data.results && geo.data.results[0];
         if (!place) return `I couldn't find weather for ${city}.`;
         const w = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}` +
           "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code");
         const c = w.data.current;
-        const temp = Math.round(c.temperature_2m), feels = Math.round(c.apparent_temperature);
-        let msg = `In ${place.name} it's ${temp} degrees with ${WMO[c.weather_code] || "mixed weather"}`;
-        if (Math.abs(feels - temp) >= 2) msg += `, feels like ${feels}`;
-        return msg + `. Humidity is ${c.relative_humidity_2m} percent.`;
+        if (!c) throw new Error(w.data.reason || "no current weather");
+        return say(place.name, Math.round(c.temperature_2m), Math.round(c.apparent_temperature),
+          WMO[c.weather_code] || "mixed weather", c.relative_humidity_2m);
       } catch (e) {
-        return "I couldn't reach the weather service.";
+        // Open-Meteo rate-limits per IP, so fall back to wttr.in
+        try {
+          const q = place ? `${place.latitude},${place.longitude}` : city;
+          const w = await getJSON(`https://wttr.in/${encodeURIComponent(q)}?format=j1`, 8000);
+          const c = w.data.current_condition[0];
+          const desc = c.weatherDesc[0].value.trim().toLowerCase();
+          return say(place ? place.name : city, +c.temp_C, +c.FeelsLikeC, desc, c.humidity);
+        } catch (e2) {
+          return "I couldn't reach the weather service.";
+        }
       }
     },
 

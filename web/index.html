@@ -62,7 +62,7 @@
         <h2>How this differs from the desktop app</h2>
         <ul class="notes">
           <li>Speech goes through your browser's own speech recognition (Web Speech API) instead of Google STT via PyAudio, and replies use the browser's voices instead of pyttsx3.</li>
-          <li>Weather comes from Open-Meteo, which needs no API key. The desktop app uses OpenWeatherMap.</li>
+          <li>Weather comes from Open-Meteo (or wttr.in if that's busy), neither of which needs an API key. The desktop app uses OpenWeatherMap.</li>
           <li>News, volume, screenshots and email are recognised, but a web page can't do them, so ARIA says so.</li>
           <li>Weights are stored as 8-bit integers to keep the download small. On the CLINC150 test set the browser model agrees with the Python one on 99.9% of requests.</li>
         </ul>
