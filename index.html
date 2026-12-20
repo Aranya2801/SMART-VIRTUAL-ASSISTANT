@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARIA: web demo</title>
+  <meta name="description" content="Try ARIA, a small voice assistant that says when a request is outside what it can do. The intent model runs in your browser.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23e4572e'/><rect x='12' y='8' width='8' height='12' rx='4' fill='white'/><path d='M9 16a7 7 0 0 0 14 0M16 23v3' stroke='white' stroke-width='2' fill='none'/></svg>">
+  <link rel="stylesheet" href="style.css?v=12f21e3">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ARIA <span>web demo</span></h1>
+      <p class="lede">A small voice assistant that knows what it can't do. This page runs the same TF-IDF + logistic regression intent model as the Python app, in your browser. Nothing you type is sent to a server, apart from the weather and Wikipedia lookups.</p>
+    </div>
+    <nav>
+      <a href="https://github.com/Aranya2801/SMART-VIRTUAL-ASSISTANT">Source on GitHub</a>
+      <a href="https://github.com/Aranya2801/SMART-VIRTUAL-ASSISTANT/blob/main/docs/RESULTS.md">Results</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="chat" aria-label="Conversation">
+      <div id="log" aria-live="polite"></div>
+      <div class="chips" aria-label="Examples">
+        <button type="button">whats the weather in pune</button>
+        <button type="button">remind me to call mom</button>
+        <button type="button">what is 15 percent of 240</button>
+        <button type="button">who was ada lovelace</button>
+        <button type="button">set a larm for 6:30 am</button>
+        <button type="button">what's my credit card balance</button>
+        <button type="button">tell me a joke</button>
+        <button type="button">what can you do</button>
+      </div>
+      <form id="form" autocomplete="off">
+        <button type="button" id="mic" title="Speak (en-IN)" aria-label="Speak">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <input id="input" placeholder="Type or press the mic…" aria-label="Message" disabled>
+        <button type="submit" id="send">Send</button>
+      </form>
+      <p class="foot"><span id="status"></span><span id="voice-note"></span></p>
+    </section>
+
+    <aside>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>What the model saw</h2>
+          <button type="button" id="speak" aria-pressed="true">Sound on</button>
+        </div>
+        <div id="debug"><p class="muted">Send a message to see the predicted intent, the top three classes and the slots pulled out of it. Below 25% confidence, or when the top class is the reject class, ARIA refuses instead of guessing.</p></div>
+      </section>
+
+      <section class="panel" id="jobs-wrap" hidden>
+        <h2>Scheduled</h2>
+        <ul id="jobs"></ul>
+        <p class="muted">These only fire while this tab stays open.</p>
+      </section>
+
+      <section class="panel">
+        <h2>How this differs from the desktop app</h2>
+        <ul class="notes">
+          <li>Speech goes through your browser's own speech recognition (Web Speech API) instead of Google STT via PyAudio, and replies use the browser's voices instead of pyttsx3.</li>
+          <li>Weather comes from Open-Meteo (or wttr.in if that's busy), neither of which needs an API key. The desktop app uses OpenWeatherMap.</li>
+          <li>News, volume, screenshots and email are recognised, but a web page can't do them, so ARIA says so.</li>
+          <li>Weights are stored as 8-bit integers to keep the download small. On the CLINC150 test set the browser model agrees with the Python one on 99.9% of requests.</li>
+        </ul>
+        <p class="muted" id="model-info">Loading model…</p>
+      </section>
+    </aside>
+  </main>
+
+  <script src="nlu.js?v=12f21e3"></script>
+  <script src="app.js?v=12f21e3"></script>
+</body>
+</html>
