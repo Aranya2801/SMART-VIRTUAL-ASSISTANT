@@ -33,6 +33,8 @@ jobs:
           cd web
           rm -f export_model.py
           touch .nojekyll
+          # bust the 10 minute Pages cache so a new deploy is picked up at once
+          sed -i -E "s/(style\.css|nlu\.js|app\.js)\"/\1?v=${GITHUB_SHA::7}\"/" index.html
           git init -q -b gh-pages
           git config user.name "ARANYA GHOSH"
           git config user.email "aranyaghoshriku2801@gmail.com"

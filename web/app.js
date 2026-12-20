@@ -8,6 +8,8 @@
   const { IntentModel, extract, durationSeconds, clockTime, emailAddress, volumeDirection, website, calc } = window.AriaNLU;
 
   const DEFAULT_CITY = "Kolkata";
+  // the deploy workflow tags script URLs with ?v=<commit>; reuse it for the model
+  const VERSION = (document.currentScript && new URL(document.currentScript.src).searchParams.get("v")) || "";
 
   const YES = /^(yes|yeah|yep|yup|sure|ok(ay)?|do it|go ahead|please do|send it|correct)\b/i;
   const NO = /^(no|nope|nah|cancel|don'?t|stop|never ?mind)\b/i;
@@ -481,7 +483,7 @@
   (async function init() {
     try {
       const t0 = performance.now();
-      const r = await fetch("model.json");
+      const r = await fetch(VERSION ? `model.json?v=${VERSION}` : "model.json");
       state.model = new IntentModel(await r.json());
       $("#model-info").textContent = `Model loaded in ${Math.round(performance.now() - t0)} ms: ` +
         `${state.model.blocks.reduce((a, b) => a + b.terms.length, 0).toLocaleString()} features, ` +
