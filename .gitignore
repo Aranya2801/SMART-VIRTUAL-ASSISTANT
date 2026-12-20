@@ -6,6 +6,7 @@ config/config.json
 # downloaded data / trained models
 data/clinc150/
 models/
+web/model.json
 
 # python
 __pycache__/

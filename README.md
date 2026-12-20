@@ -1,6 +1,7 @@
 # ARIA: a small voice assistant that knows what it can't do
 
 [![tests](https://github.com/Aranya2801/SMART-VIRTUAL-ASSISTANT/actions/workflows/ci.yml/badge.svg)](https://github.com/Aranya2801/SMART-VIRTUAL-ASSISTANT/actions/workflows/ci.yml)
+[![live demo](https://img.shields.io/badge/live%20demo-try%20it-e4572e)](https://aranya2801.github.io/SMART-VIRTUAL-ASSISTANT/)
 
 ARIA is a Python voice assistant that runs on your own laptop. It handles
 the usual things (time, weather, news, Wikipedia, reminders, alarms, timers,
@@ -12,6 +13,11 @@ It started as our 3rd-year minor project at KIIT in 2023. That version
 matched keywords in a long `if/elif` chain. This repo is a rewrite around a
 proper NLU pipeline, plus a set of experiments on CLINC150 to back up the
 design choices.
+
+**Live demo:** [aranya2801.github.io/SMART-VIRTUAL-ASSISTANT](https://aranya2801.github.io/SMART-VIRTUAL-ASSISTANT/).
+It runs the same intent model in your browser, with voice input in Chrome,
+Edge and Safari, and a side panel showing the predicted intent, the top three
+classes and the slots for each request.
 
 **Main results** (details in [docs/RESULTS.md](docs/RESULTS.md)):
 
@@ -170,6 +176,7 @@ data/aria_extra.tsv  hand-written examples for intents CLINC doesn't have
 experiments/       benchmark + ASR noise simulation
 results/           benchmark output (json + figures)
 tests/             pytest suite, no network or audio needed
+web/               browser demo (GitHub Pages), web/export_model.py exports the model for it
 docs/              results write-up, 2023 report and screenshots
 ```
 

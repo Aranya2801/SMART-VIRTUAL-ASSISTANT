@@ -1,0 +1,41 @@
+name: web demo
+
+# Trains the intent model, exports it for the browser and publishes web/ to
+# the gh-pages branch, which GitHub Pages serves. The model is rebuilt here
+# rather than committed to main, same as CLINC150 itself.
+
+on:
+  push:
+    branches: [main]
+    paths: ["aria/**", "data/**", "web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests scikit-learn joblib numpy
+      - run: python -m aria.train
+      - run: python web/export_model.py --check
+      - name: push web/ to gh-pages
+        run: |
+          cd web
+          rm -f export_model.py
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "ARANYA GHOSH"
+          git config user.email "aranyaghoshriku2801@gmail.com"
+          git add -A
+          git commit -q -m "Publish web demo from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
